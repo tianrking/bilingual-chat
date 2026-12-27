@@ -1,0 +1,18 @@
+{
+  "name": "bilingual-chat",
+  "displayName": "Bilingual Chat",
+  "version": "1.0.0",
+  "description": "Real-time bilingual chat translation side pane for Antigravity. Mirrors the current conversation in another language (preserving code blocks and original images) and lets collaborators reply in their own language directly into the same conversation.",
+  "author": {
+    "name": "w0x7ce",
+    "url": "https://github.com/tianrking"
+  },
+  "homepage": "https://github.com/tianrking/bilingual-chat",
+  "repository": "https://github.com/tianrking/bilingual-chat",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Open the Bilingual Chat side pane and translate this conversation to English",
+    "Switch the Bilingual Chat side pane language to Japanese",
+    "Start a bilingual pair-programming session in this conversation"
+  ]
+}

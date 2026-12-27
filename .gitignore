@@ -1,0 +1,5 @@
+node_modules/
+.DS_Store
+*.log
+*.tmp
+# Keep pre-built dist/server.mjs and dist/app.html in git so the plugin works out-of-the-box without npm install

@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bilingual Chat</title>
+    <style>
+      :root {
+        --bg: var(--color-background-primary, #ffffff);
+        --bg-2: var(--color-background-secondary, #f6f7f9);
+        --bg-3: var(--color-background-tertiary, #eceff3);
+        --fg: var(--color-text-primary, #1a1d21);
+        --fg-2: var(--color-text-secondary, #5a6270);
+        --fg-3: var(--color-text-tertiary, #8a93a3);
+        --border: var(--color-border-primary, #dde2ea);
+        --border-2: var(--color-border-secondary, #e8ecf2);
+        --accent: var(--color-ring-primary, #2563eb);
+        --accent-soft: var(--color-background-info, rgba(37, 99, 235, 0.1));
+        --danger: var(--color-text-danger, #dc2626);
+        --danger-bg: var(--color-background-danger, rgba(220, 38, 38, 0.1));
+        --success: var(--color-text-success, #16a34a);
+        --font: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        width: 100%;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--font);
+        font-size: 13px;
+        line-height: 1.5;
+        overflow: hidden;
+      }
+
+      .layout {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        width: 100%;
+      }
+
+      /* Header */
+      .header {
+        flex-shrink: 0;
+        border-bottom: 1px solid var(--border);
+        background: var(--bg-2);
+        padding: 8px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .header-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 600;
+        font-size: 13px;
+        margin-right: auto;
+      }
+
+      .sync-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--success);
+        display: inline-block;
+      }
+
+      .sync-dot.syncing {
+        opacity: 0.45;
+        animation: pulse 0.9s infinite ease-in-out;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.9;
+        }
+        50% {
+          transform: scale(0.75);
+          opacity: 0.3;
+        }
+      }
+
+      .seg {
+        display: inline-flex;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+
+      .seg button {
+        border: none;
+        background: transparent;
+        color: var(--fg-2);
+        padding: 3px 8px;
+        font-size: 11px;
+        cursor: pointer;
+      }
+
+      .seg button.active {
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .icon-btn {
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--fg-2);
+        border-radius: 6px;
+        padding: 3px 7px;
+        font-size: 11px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .icon-btn:hover {
+        color: var(--fg);
+        border-color: var(--fg-3);
+      }
+
+      .icon-btn.active {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+
+      .lang-bar {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .lang-bar select,
+      .session-select {
+        background: var(--bg);
+        color: var(--fg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 3px 6px;
+        font-size: 11.5px;
+        outline: none;
+      }
+
+      .lang-bar select {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .session-select {
+        width: 100%;
+        font-size: 11px;
+        color: var(--fg-2);
+      }
+
+      /* Setup Banner */
+      .setup-banner {
+        flex-shrink: 0;
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px 10px;
+        background: var(--accent-soft);
+        border-bottom: 1px solid var(--border);
+        font-size: 12px;
+      }
+
+      .setup-banner button {
+        border: 1px solid var(--accent);
+        background: var(--accent);
+        color: #fff;
+        border-radius: 5px;
+        padding: 3px 9px;
+        font-size: 11px;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      /* Settings Drawer */
+      .settings-drawer {
+        display: none;
+        flex-shrink: 0;
+        border-bottom: 1px solid var(--border);
+        background: var(--bg-2);
+        padding: 10px;
+        max-height: 55vh;
+        overflow-y: auto;
+      }
+
+      .settings-drawer.open {
+        display: block;
+      }
+
+      .form-grid {
+        display: grid;
+        gap: 8px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .field label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--fg-2);
+      }
+
+      .field input,
+      .field select {
+        background: var(--bg);
+        color: var(--fg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 5px 8px;
+        font-size: 12px;
+        outline: none;
+      }
+
+      .field input:focus,
+      .field select:focus {
+        border-color: var(--accent);
+      }
+
+      .check-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--fg);
+      }
+
+      .settings-actions {
+        display: flex;
+        gap: 6px;
+        margin-top: 8px;
+      }
+
+      .btn-primary {
+        border: none;
+        background: var(--accent);
+        color: #fff;
+        border-radius: 6px;
+        padding: 5px 12px;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .btn-primary:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .btn-secondary {
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--fg);
+        border-radius: 6px;
+        padding: 5px 10px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      /* Messages Feed */
+      .messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .empty-state {
+        margin: auto;
+        text-align: center;
+        color: var(--fg-2);
+        padding: 24px 12px;
+      }
+
+      .empty-title {
+        font-weight: 600;
+        color: var(--fg);
+        margin-bottom: 4px;
+      }
+
+      .empty-sub {
+        font-size: 12px;
+      }
+
+      .msg {
+        border: 1px solid var(--border-2);
+        border-radius: 10px;
+        padding: 9px 11px;
+        background: var(--bg-2);
+      }
+
+      .msg-user {
+        background: var(--accent-soft);
+        border-color: transparent;
+      }
+
+      .msg-meta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 5px;
+        font-size: 11px;
+        color: var(--fg-2);
+      }
+
+      .role-badge {
+        font-weight: 600;
+        color: var(--fg);
+      }
+
+      .role-badge.user {
+        color: var(--accent);
+      }
+
+      .pill-tag {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 99px;
+        padding: 0 6px;
+        font-size: 10px;
+        color: var(--fg-2);
+      }
+
+      .msg-time {
+        margin-left: auto;
+        font-size: 10.5px;
+        color: var(--fg-3);
+      }
+
+      .orig-toggle {
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--fg-2);
+        border-radius: 4px;
+        padding: 1px 5px;
+        font-size: 10px;
+        cursor: pointer;
+      }
+
+      .msg-body {
+        word-break: break-word;
+      }
+
+      .msg-original {
+        margin-top: 8px;
+        padding-top: 7px;
+        border-top: 1px dashed var(--border);
+        color: var(--fg-2);
+        font-size: 12px;
+      }
+
+      .orig-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--fg-3);
+        margin-bottom: 3px;
+      }
+
+      .msg-error {
+        margin-top: 6px;
+        padding: 5px 8px;
+        border-radius: 6px;
+        background: var(--danger-bg);
+        color: var(--danger);
+        font-size: 11.5px;
+      }
+
+      /* Markdown Elements */
+      .md-p {
+        margin: 0 0 4px 0;
+      }
+
+      .md-p:last-child {
+        margin-bottom: 0;
+      }
+
+      .md-spacer {
+        height: 5px;
+      }
+
+      .md-h {
+        margin: 8px 0 4px 0;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .md-list {
+        margin: 4px 0 6px 0;
+        padding-left: 18px;
+      }
+
+      .md-quote {
+        margin: 4px 0;
+        padding: 2px 8px;
+        border-left: 3px solid var(--border);
+        color: var(--fg-2);
+      }
+
+      .md-hr {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 8px 0;
+      }
+
+      .inline-code {
+        font-family: var(--mono);
+        font-size: 11.5px;
+        background: var(--bg-3);
+        padding: 1px 4px;
+        border-radius: 4px;
+      }
+
+      .code-block {
+        margin: 6px 0;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+
+      .code-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 3px 8px;
+        background: var(--bg-3);
+        font-size: 10.5px;
+        color: var(--fg-2);
+        font-family: var(--mono);
+      }
+
+      .copy-btn {
+        border: none;
+        background: transparent;
+        color: var(--fg-2);
+        cursor: pointer;
+        font-size: 10.5px;
+      }
+
+      .copy-btn:hover {
+        color: var(--fg);
+      }
+
+      .code-block pre {
+        margin: 0;
+        padding: 8px;
+        overflow-x: auto;
+        font-family: var(--mono);
+        font-size: 11.5px;
+        line-height: 1.45;
+      }
+
+      .img-wrap {
+        margin: 6px 0;
+      }
+
+      .img-wrap img {
+        max-width: 100%;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        display: block;
+      }
+
+      .img-wrap figcaption {
+        font-size: 11px;
+        color: var(--fg-3);
+        margin-top: 2px;
+      }
+
+      .file-link,
+      .ext-link {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      .file-link:hover,
+      .ext-link:hover {
+        text-decoration: underline;
+      }
+
+      .img-chip {
+        display: inline-block;
+        padding: 2px 6px;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        background: var(--bg);
+        font-size: 11.5px;
+      }
+
+      /* Composer */
+      .composer {
+        flex-shrink: 0;
+        border-top: 1px solid var(--border);
+        background: var(--bg-2);
+        padding: 8px 10px 10px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .composer-hint {
+        font-size: 11px;
+        color: var(--fg-2);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .preview-box {
+        display: none;
+        border: 1px solid var(--accent);
+        border-radius: 8px;
+        background: var(--bg);
+        padding: 7px;
+      }
+
+      .preview-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--accent);
+        margin-bottom: 4px;
+      }
+
+      .preview-box textarea {
+        width: 100%;
+        min-height: 54px;
+        resize: vertical;
+        border: 1px solid var(--border-2);
+        border-radius: 5px;
+        background: var(--bg-2);
+        color: var(--fg);
+        font-family: var(--font);
+        font-size: 12.5px;
+        padding: 6px;
+        outline: none;
+      }
+
+      .preview-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 6px;
+        margin-top: 6px;
+      }
+
+      .composer-input {
+        width: 100%;
+        min-height: 44px;
+        max-height: 130px;
+        resize: vertical;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--font);
+        font-size: 12.5px;
+        padding: 7px 9px;
+        outline: none;
+      }
+
+      .composer-input:focus {
+        border-color: var(--accent);
+      }
+
+      .composer-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .shortcut-tip {
+        font-size: 10.5px;
+        color: var(--fg-3);
+      }
+
+      .composer-btns {
+        display: flex;
+        gap: 6px;
+      }
+
+      .no-msg-cap {
+        display: none;
+        font-size: 11px;
+        color: var(--danger);
+      }
+
+      .toast {
+        position: fixed;
+        top: 10px;
+        right: 10px;
+        background: var(--fg);
+        color: var(--bg);
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 11.5px;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(-6px);
+        transition: opacity 0.18s ease, transform 0.18s ease;
+        z-index: 99;
+      }
+
+      .toast.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .toast.error {
+        background: var(--danger);
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="toast" class="toast"></div>
+    <div class="layout">
+      <header class="header">
+        <div class="header-row">
+          <div class="brand">
+            <span id="sync-dot" class="sync-dot"></span>
+            <span>Bilingual Chat</span>
+          </div>
+          <div class="seg" title="Display mode">
+            <button id="btn-mode-translated" class="active" type="button">Translated</button>
+            <button id="btn-mode-bilingual" type="button">Bilingual</button>
+          </div>
+          <button id="btn-autosync" class="icon-btn active" type="button" title="Toggle auto-sync">
+            Auto
+          </button>
+          <button id="btn-refresh" class="icon-btn" type="button" title="Sync now">↻</button>
+          <button id="btn-settings" class="icon-btn" type="button" title="Engine & API settings">
+            ⚙
+          </button>
+        </div>
+
+        <div class="lang-bar">
+          <select id="main-lang" title="Left (main chat) language"></select>
+          <button id="btn-swap-lang" class="icon-btn" type="button" title="Swap languages">⇄</button>
+          <select id="side-lang" title="Right (side pane) display language"></select>
+        </div>
+
+        <select id="session-select" class="session-select" title="Mirrored conversation"></select>
+      </header>
+
+      <div id="setup-banner" class="setup-banner">
+        <span>Configure DeepL, Gemini, or OpenAI API key to start live translation.</span>
+        <button id="btn-open-setup" type="button">Setup Key</button>
+      </div>
+
+      <section id="settings-drawer" class="settings-drawer">
+        <div class="form-grid">
+          <div class="field">
+            <label for="cfg-engine">Translation Engine</label>
+            <select id="cfg-engine">
+              <option value="free">Free Built-in (No API Key Required)</option>
+              <option value="deepl">DeepL API (Free / Pro — Best Quality)</option>
+              <option value="gemini">Google Gemini API</option>
+              <option value="openai">OpenAI-Compatible (OpenAI / DeepSeek / Ollama)</option>
+            </select>
+          </div>
+
+          <div id="group-free" style="font-size: 11.5px; color: var(--fg-2); padding: 2px 0">
+            Zero-config mode: translates immediately without an API key. Switch to DeepL API above for higher quality and official quota.
+          </div>
+
+          <div id="group-deepl" class="form-grid" style="display: none">
+            <div class="field">
+              <label for="cfg-deepl-key">DeepL API Key</label>
+              <input id="cfg-deepl-key" type="password" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="cfg-deepl-endpoint">Custom Endpoint (optional)</label>
+              <input
+                id="cfg-deepl-endpoint"
+                type="text"
+                placeholder="Auto: api-free.deepl.com (:fx) or api.deepl.com"
+              />
+            </div>
+          </div>
+
+          <div id="group-gemini" class="form-grid" style="display: none">
+            <div class="field">
+              <label for="cfg-gemini-key">Gemini API Key</label>
+              <input id="cfg-gemini-key" type="password" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="cfg-gemini-model">Model</label>
+              <input id="cfg-gemini-model" type="text" placeholder="gemini-2.5-flash" />
+            </div>
+          </div>
+
+          <div id="group-openai" class="form-grid" style="display: none">
+            <div class="field">
+              <label for="cfg-openai-base">Base URL</label>
+              <input id="cfg-openai-base" type="text" placeholder="https://api.openai.com/v1" />
+            </div>
+            <div class="field">
+              <label for="cfg-openai-key">API Key (leave blank for local Ollama)</label>
+              <input id="cfg-openai-key" type="password" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="cfg-openai-model">Model</label>
+              <input id="cfg-openai-model" type="text" placeholder="gpt-4o-mini" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cfg-send-format">Outbound Message Format (Right → Main Chat)</label>
+            <select id="cfg-send-format">
+              <option value="translated_only">Translated Text Only (Clean Main Chat — Recommended)</option>
+              <option value="translated_with_original">Translated + Original Quote</option>
+            </select>
+          </div>
+
+          <label class="check-row">
+            <input id="cfg-direct-send" type="checkbox" checked />
+            <span>Direct send on Enter (no preview confirmation popup)</span>
+          </label>
+        </div>
+
+        <div class="settings-actions">
+          <button id="btn-save-settings" class="btn-primary" type="button">Save Settings</button>
+          <button id="btn-clear-cache" class="btn-secondary" type="button">Clear Cache</button>
+        </div>
+      </section>
+
+      <main id="messages" class="messages"></main>
+
+      <footer class="composer">
+        <div class="composer-hint">
+          <span id="composer-hint">Loading...</span>
+        </div>
+
+        <div id="preview-box" class="preview-box">
+          <div class="preview-label">Translation Preview (editable before sending to main chat)</div>
+          <textarea id="preview-textarea"></textarea>
+          <div class="preview-actions">
+            <button id="btn-cancel-preview" class="btn-secondary" type="button">Cancel</button>
+            <button id="btn-confirm-send" class="btn-primary" type="button">Confirm &amp; Send</button>
+          </div>
+        </div>
+
+        <textarea
+          id="composer-input"
+          class="composer-input"
+          placeholder="Write in your language..."
+        ></textarea>
+
+        <div id="no-message-cap" class="no-msg-cap">
+          Open this panel inside a conversation side pane to send replies directly to the chat.
+        </div>
+
+        <div class="composer-footer">
+          <span class="shortcut-tip">Enter to send · Shift+Enter newline</span>
+          <div class="composer-btns">
+            <button id="btn-preview" class="btn-secondary" type="button">Preview</button>
+            <button id="btn-send" class="btn-primary" type="button">Send</button>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="module">
+      /*__APP_BUNDLE__*/
+    </script>
+  </body>
+</html>

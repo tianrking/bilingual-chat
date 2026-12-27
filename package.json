@@ -1,0 +1,36 @@
+{
+  "name": "bilingual-chat",
+  "version": "1.0.0",
+  "description": "Real-time bilingual chat translation side pane plugin for Google Antigravity.",
+  "author": "w0x7ce <tian.r.king@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tianrking/bilingual-chat.git"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "validate": "agy plugin validate --strict .",
+    "install-local": "npm run build && rm -rf ~/.gemini/config/plugins/bilingual-chat && mkdir -p ~/.gemini/config/plugins/bilingual-chat/{assets,dist,scripts,skills/bilingual-chat} && cp plugin.json mcp_config.json hooks.json README.md LICENSE ~/.gemini/config/plugins/bilingual-chat/ && cp assets/logo.svg ~/.gemini/config/plugins/bilingual-chat/assets/ && cp dist/server.mjs dist/app.html ~/.gemini/config/plugins/bilingual-chat/dist/ && cp scripts/track-session.mjs ~/.gemini/config/plugins/bilingual-chat/scripts/ && chmod 755 ~/.gemini/config/plugins/bilingual-chat/scripts/track-session.mjs && cp skills/bilingual-chat/SKILL.md ~/.gemini/config/plugins/bilingual-chat/skills/bilingual-chat/"
+  },
+  "keywords": [
+    "antigravity",
+    "antigravity-plugin",
+    "mcp-app",
+    "translation",
+    "bilingual",
+    "deepl"
+  ],
+  "type": "commonjs",
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}
